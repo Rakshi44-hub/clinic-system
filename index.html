@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediConnect - Professional Healthcare Portal</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="toast hidden">Action Successful</div>
+
+    <!-- ================= AUTHENTICATION SECTION ================= -->
+    <div id="auth-section" class="active-section">
+        <div class="auth-wrapper">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <div class="logo">
+                        <i class="fa-solid fa-heart-pulse"></i> MediConnect
+                    </div>
+                    <p>Healthcare Management System</p>
+                </div>
+
+                <!-- Toggle between Login and Signup -->
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="switchAuthTab('login')">Login</button>
+                    <button class="tab-btn" onclick="switchAuthTab('signup')">Register</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="login-form" class="auth-form active">
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="login-username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                    <p class="error-text" id="login-error"></p>
+                </form>
+
+                <!-- SIGNUP FORM -->
+                <form id="signup-form" class="auth-form">
+                    
+                    <!-- Role Selection -->
+                    <div class="role-selector">
+                        <label>
+                            <input type="radio" name="role" value="patient" checked onchange="toggleSignupFields()">
+                            <span class="role-card">
+                                <i class="fa-solid fa-user-injured"></i>
+                                Patient
+                            </span>
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="clinic" onchange="toggleSignupFields()">
+                            <span class="role-card">
+                                <i class="fa-solid fa-user-doctor"></i>
+                                Clinic
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="reg-username" placeholder="Create Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="reg-password" placeholder="Create Password" required>
+                    </div>
+
+                    <!-- Dynamic Fields based on Role -->
+                    <div id="patient-fields" class="dynamic-fields">
+                        <div class="input-group"><input type="text" id="pt-fullname" placeholder="Full Name" required></div>
+                        <div class="row">
+                            <input type="number" id="pt-age" placeholder="Age" style="width: 30%;">
+                            <select id="pt-gender" style="width: 65%;"><option>Male</option><option>Female</option></select>
+                        </div>
+                    </div>
+
+                    <div id="clinic-fields" class="dynamic-fields hidden">
+                        <div class="input-group"><input type="text" id="cl-name" placeholder="Clinic Name"></div>
+                        <div class="input-group"><input type="text" id="cl-specialty" placeholder="Specialty (e.g. Dental)"></div>
+                        <div class="input-group"><input type="text" id="cl-address" placeholder="Address"></div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create Account</button>
+                    <p class="error-text" id="signup-error"></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PATIENT DASHBOARD ================= -->
+    <div id="patient-dashboard" class="dashboard-section hidden">
+        <nav class="navbar">
+            <div class="logo"><i class="fa-solid fa-heart-pulse"></i> MediConnect <span class="badge">Patient</span></div>
+            <div class="user-info">
+                <span id="pt-welcome-name">Welcome, User</span>
+                <button onclick="logout()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar / Tabs -->
+            <aside class="sidebar">
+                <button class="nav-btn active" onclick="switchPatientView('book')"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</button>
+                <button class="nav-btn" onclick="switchPatientView('history')"><i class="fa-solid fa-clock-rotate-left"></i> My Appointments</button>
+            </aside>
+
+            <main class="content-area">
+                <!-- Book Appointment View -->
+                <div id="view-book" class="view-panel active">
+                    <h2>Available Clinics</h2>
+                    <div class="filter-bar">
+                        <input type="text" id="search-specialty" placeholder="Search by Specialty (e.g., Dental)..." onkeyup="renderClinicList()">
+                    </div>
+                    <div id="clinics-grid" class="grid-container">
+                        <!-- Clinic Cards Injected Here -->
+                    </div>
+                </div>
+
+                <!-- History View -->
+                <div id="view-history" class="view-panel">
+                    <h2>My Appointment Status</h2>
+                    <div class="table-responsive">
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th>Clinic</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-appointments-list">
+                                <!-- Rows Injected Here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= CLINIC DASHBOARD ================= -->
+    <div id="clinic-dashboard" class="dashboard-section hidden">
+        <nav class="navbar">
+            <div class="logo"><i class="fa-solid fa-user-doctor"></i> MediConnect <span class="badge">Clinic</span></div>
+            <div class="user-info">
+                <span id="cl-welcome-name">Welcome, Doc</span>
+                <button onclick="logout()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <main class="content-area full-width">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <h3>Total Appointments</h3>
+                        <p id="stat-total">0</p>
+                    </div>
+                    <div class="stat-card pending">
+                        <h3>Pending Requests</h3>
+                        <p id="stat-pending">0</p>
+                    </div>
+                    <div class="stat-card today">
+                        <h3>Today's Patients</h3>
+                        <p id="stat-today">0</p>
+                    </div>
+                </div>
+
+                <div class="panel-header">
+                    <h2>Appointment Management</h2>
+                    <div class="legend">
+                        <span class="dot pending"></span> Pending
+                        <span class="dot confirmed"></span> Confirmed
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Age/Gender</th>
+                                <th>Date & Time</th>
+                                <th>Current Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clinic-appointments-list">
+                            <!-- Rows Injected Here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3>Book Appointment</h3>
+            <p>Booking with: <strong id="modal-clinic-name"></strong></p>
+            <form id="confirm-booking-form">
+                <input type="hidden" id="modal-clinic-id">
+                <div class="input-group">
+                    <label>Date</label>
+                    <input type="date" id="book-date" required>
+                </div>
+                <div class="input-group">
+                    <label>Time</label>
+                    <input type="time" id="book-time" required>
+                </div>
+                <div class="input-group">
+                    <label>Reason for Visit</label>
+                    <input type="text" id="book-reason" placeholder="Fever, Checkup, etc." required>
+                </div>
+                <button type="submit" class="btn-primary">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
